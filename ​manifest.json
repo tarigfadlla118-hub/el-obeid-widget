@@ -1,0 +1,10 @@
+{
+  "name": "لوحة الأبيض",
+  "short_name": "الأبيض",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#dcebf7",
+  "theme_color": "#0284c7",
+  "dir": "rtl",
+  "lang": "ar"
+}
