@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>لوحة الأبيض — ويجت زجاجي فاتح</title>
+  <style>
+    :root {
+      --bg-a: #dcebf7;
+      --bg-b: #eef2fb;
+      --bg-c: #f8f6f2;
+      --card: rgba(255, 255, 255, 0.72);
+      --card-strong: rgba(255, 255, 255, 0.9);
+      --border: rgba(24, 34, 48, 0.12);
+      --text: #16202a;
+      --muted: #5a6a7a;
+      --accent: #0284c7;
+      --epl: #059669;
+      --laliga: #4f46e5;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --scale: 1;
+      --font-ar: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-ar);
+      font-size: calc(15px * var(--scale));
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 15%, var(--bg-a), transparent 48%),
+        radial-gradient(circle at 88% 20%, var(--bg-b), transparent 50%),
+        linear-gradient(160deg, var(--bg-c), var(--bg-a));
+      padding: 16px;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 999px;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.88em;
+      font-weight: 600;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      color: var(--text);
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 12px;
+      font-size: 0.88em;
+      cursor: pointer;
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .top-grid, .bottom-grid { grid-template-columns: 1fr !important; }
+      .hud { border-radius: 22px; }
+    }
+
+    .clock-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .clock-digital {
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-flip {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .flip-box {
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      height: 8px;
+      background: rgba(15, 23, 42, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress > div {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.6s ease;
+    }
+
+    .prayers-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .prayers-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prayers-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .prayers-strip { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .prayer-item {
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .prayer-item.next {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    .prayer-name { font-size: 0.85em; color: var(--muted); }
+    .prayer-time { font-size: 1.15em; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+    }
+
+    .badge-epl { background: rgba(5, 150, 105, 0.14); color: var(--epl); padding: 4px 10px; border-radius: 999px; font-size: 0.8em; }
+    .badge-laliga { background: rgba(79, 70, 229, 0.14); color: var(--laliga); padding: 4px 10px; border-radius: 999px; font-size: 0.8em; }
+
+    .row-card {
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dhikr-box {
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dhikr-text { font-size: 1.05em; font-weight: 700; line-height: 1.7; }
+
+    .custom-drawer {
+      display: none;
+      padding: 16px 20px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .custom-drawer.open { display: grid; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.86em; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.86em; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="glass hud">
+      <div class="hud-group">
+        <span class="pill">الأبيض • شمال كردفان</span>
+        <span class="pill" id="gregDate">—</span>
+        <span class="pill" id="hijriDate">—</span>
+      </div>
+      <div class="hud-group">
+        <button id="fmtBtn">12 ساعة</button>
+        <button id="wakeBtn">إبقاء الشاشة</button>
+        <button id="fsBtn">ملء الشاشة</button>
+        <button id="customBtn">تخصيص</button>
+      </div>
+    </header>
+
+    <section class="glass custom-drawer" id="customDrawer">
+      <div class="field">
+        <label>شكل الساعة</label>
+        <select id="clockStyle">
+          <option value="digital">رقمي حديث</option>
+          <option value="flip">بطاقات Flip</option>
+          <option value="minimal">بسيط وهادئ</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>الثيم اللوني</label>
+        <select id="themeSelect">
+          <option value="frost">زجاجي فاتح (الخيار 1)</option>
+          <option value="sand">رملي دافئ</option>
+          <option value="dark">زجاجي داكن</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>لون التمييز</label>
+        <input type="color" id="accentPicker" value="#0284c7" />
+      </div>
+      <div class="field">
+        <label>الخط العربي</label>
+        <select id="fontSelect">
+          <option value='system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif'>حديث نظيف</option>
+          <option value='"Amiri", "Traditional Arabic", serif'>نسخ تقليدي</option>
+          <option value='ui-monospace, "Courier New", monospace'>رقمي هندسي</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>حجم العناصر: <span id="scaleVal">100%</span></label>
+        <input type="range" id="scaleRange" min="85" max="120" value="100" />
+      </div>
+    </section>
+
+    <section class="top-grid">
+      <div class="glass clock-card">
+        <div class="muted" id="periodLabel">—</div>
+        <div id="clockArea"></div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span id="nextPrayerLabel">الصلاة القادمة</span>
+            <span id="countdownText" style="font-weight:800;font-variant-numeric:tabular-nums;">--:--:--</span>
+          </div>
+          <div class="progress"><div id="prayerProgress" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="glass prayers-card">
+        <div class="prayers-head">
+          <div>
+            <strong>مواقيت الصلاة — مدينة الأبيض</strong>
+            <div class="muted">حساب فلكي أوفلاين (13.18°N, 30.22°E, UTC+2)</div>
+          </div>
+          <select id="calcMethod">
+            <option value="egypt">الهيئة المصرية للمساحة</option>
+            <option value="makkah">أم القرى</option>
+            <option value="mwl">رابطة العالم الإسلامي</option>
+          </select>
+        </div>
+        <div class="prayers-strip" id="prayersStrip"></div>
+      </div>
+    </section>
+
+    <section class="glass mode-bar">
+      <div class="muted" id="autoStatus">الوضع التلقائي: المباريات من 9:00 إلى 11:00 ص، والأذكار في باقي اليوم</div>
+      <div class="hud-group">
+        <button id="modeAuto" class="active">تلقائي (9–11)</button>
+        <button id="modeDhikr">الأذكار</button>
+        <button id="modeMatches">المباريات</button>
+      </div>
+    </section>
+
+    <section class="bottom-grid" id="matchesSection">
+      <div class="glass panel">
+        <div class="panel-title">
+          <span>الدوري الإنجليزي الممتاز</span>
+          <span class="badge-epl">Premier League</span>
+        </div>
+        <div id="eplList"></div>
+        <div class="hud-group">
+          <input id="eplTeams" placeholder="مثال: أرسنال × تشيلسي" style="flex:1" />
+          <input id="eplTime" placeholder="18:00" style="width:88px" />
+          <button onclick="addMatch('epl')">إضافة</button>
+        </div>
+      </div>
+
+      <div class="glass panel">
+        <div class="panel-title">
+          <span>الدوري الإسباني</span>
+          <span class="badge-laliga">La Liga</span>
+        </div>
+        <div id="laligaList"></div>
+        <div class="hud-group">
+          <input id="laligaTeams" placeholder="مثال: ريال مدريد × برشلونة" style="flex:1" />
+          <input id="laligaTime" placeholder="21:00" style="width:88px" />
+          <button onclick="addMatch('laliga')">إضافة</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass panel hidden" id="dhikrSection">
+      <div class="panel-title">
+        <span id="dhikrTitle">أذكار الوقت الحالي</span>
+        <button onclick="resetTasbeeh()">تصفير العد</button>
+      </div>
+      <div id="dhikrList"></div>
+    </section>
+  </div>
+
+  <script>
+    const LAT = 13.1833, LNG = 30.2167, TZ = 2;
+    const STORAGE_KEY = "el_obeid_widget_v1";
+
+    const DEFAULT_STATE = {
+      is12h: true,
+      clockStyle: "digital",
+      theme: "frost",
+      accent: "#0284c7",
+      font: 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif',
+      scale: 100,
+      method: "egypt",
+      mode: "auto",
+      tasbeeh: 0,
+      matches: {
+        epl: [
+          { teams: "أرسنال × تشيلسي", time: "17:30" },
+          { teams: "ليفربول × مانشستر سيتي", time: "20:00" }
+        ],
+        laliga: [
+          { teams: "ريال مدريد × أتلتيكو مدريد", time: "19:15" },
+          { teams: "برشلونة × جيرونا", time: "22:00" }
+        ]
+      }
+    };
+
+    let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
+    state.matches = Object.assign({}, DEFAULT_STATE.matches, state.matches || {});
+
+    const DHIKR_BY_SLOT = {
+      fajr: {
+        title: "أذكار الفجر والصباح",
+        items: [
+          "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له.",
+          "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت وإليك النشور.",
+          "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته."
+        ]
+      },
+      dhuhr: {
+        title: "أذكار الظهر",
+        items: [
+          "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",
+          "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه."
+        ]
+      },
+      asr: {
+        title: "أذكار العصر",
+        items: [
+          "اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً.",
+          "رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً."
+        ]
+      },
+      maghrib: {
+        title: "أذكار المغرب والمساء",
+        items: [
+          "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له.",
+          "أعوذ بكلمات الله التامات من شر ما خلق."
+        ]
+      },
+      isha: {
+        title: "أذكار العشاء والسكينة",
+        items: [
+          "سبحان الله، والحمد لله، والله أكبر.",
+          "باسمك اللهم أموت وأحيا."
+        ]
+      }
+    };
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function applyTheme() {
+      const root = document.documentElement.style;
+      root.setProperty("--accent", state.accent);
+      root.setProperty("--font-ar", state.font);
+      root.setProperty("--scale", (state.scale / 100).toString());
+      document.getElementById("scaleVal").textContent = state.scale + "%";
+
+      if (state.theme === "sand") {
+        root.setProperty("--bg-a", "#f5ead6");
+        root.setProperty("--bg-b", "#efe4cf");
+        root.setProperty("--bg-c", "#faf6ee");
+        root.setProperty("--card", "rgba(255, 252, 245, 0.78)");
+        root.setProperty("--card-strong", "#fffdf8");
+        root.setProperty("--border", "rgba(80, 55, 25, 0.14)");
+        root.setProperty("--text", "#241b12");
+        root.setProperty("--muted", "#6d5b49");
+      } else if (state.theme === "dark") {
+        root.setProperty("--bg-a", "#0f172a");
+        root.setProperty("--bg-b", "#132238");
+        root.setProperty("--bg-c", "#090d16");
+        root.setProperty("--card", "rgba(17, 24, 39, 0.76)");
+        root.setProperty("--card-strong", "rgba(30, 41, 59, 0.92)");
+        root.setProperty("--border", "rgba(255, 255, 255, 0.12)");
+        root.setProperty("--text", "#f1f5f9");
+        root.setProperty("--muted", "#94a3b8");
+      } else {
+        root.setProperty("--bg-a", "#dcebf7");
+        root.setProperty("--bg-b", "#eef2fb");
+        root.setProperty("--bg-c", "#f8f6f2");
+        root.setProperty("--card", "rgba(255, 255, 255, 0.72)");
+        root.setProperty("--card-strong", "rgba(255, 255, 255, 0.9)");
+        root.setProperty("--border", "rgba(24, 34, 48, 0.12)");
+        root.setProperty("--text", "#16202a");
+        root.setProperty("--muted", "#5a6a7a");
+      }
+    }
+
+    function toRad(d) { return d * Math.PI / 180; }
+    function toDeg(r) { return r * 180 / Math.PI; }
+
+    function calcPrayers(date) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((date - start) / 86400000);
+      const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(toRad(dayOfYear * 0.9856)) - 0.032077 * Math.sin(toRad(dayOfYear * 0.9856)));
+      const decl = 0.006918 - 0.399912 * Math.cos(toRad(dayOfYear * 0.9856)) + 0.070257 * Math.sin(toRad(dayOfYear * 0.9856));
+      const solarNoonMin = 720 - 4 * LNG - eqTime + TZ * 60;
+
+      function ha(angleDeg) {
+        const cosH = (Math.cos(toRad(90 + angleDeg)) - Math.sin(toRad(LAT)) * Math.sin(decl)) / (Math.cos(toRad(LAT)) * Math.cos(decl));
+        return toDeg(Math.acos(Math.min(1, Math.max(-1, cosH))));
+      }
+
+      const methodAngles = {
+        egypt: { fajr: 19.5, isha: 17.5 },
+        makkah: { fajr: 18.5, ishaFixed: 90 },
+        mwl: { fajr: 18, isha: 17 }
+      }[state.method] || { fajr: 19.5, isha: 17.5 };
+
+      const sunriseMin = solarNoonMin - ha(-0.833) * 4;
+      const sunsetMin = solarNoonMin + ha(-0.833) * 4;
+      const fajrMin = solarNoonMin - ha(methodAngles.fajr) * 4;
+      const dhuhrMin = solarNoonMin + 2;
+
+      const latRad = toRad(LAT);
+      const shadow = 1 + Math.tan(Math.abs(latRad - decl));
+      const asrHa = toDeg(Math.acos((Math.sin(Math.atan(1 / shadow)) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl))));
+      const asrMin = solarNoonMin + asrHa * 4;
+      const maghribMin = sunsetMin + 2;
+      const ishaMin = methodAngles.ishaFixed ? maghribMin + methodAngles.ishaFixed : solarNoonMin + ha(methodAngles.isha) * 4;
+
+      const names = ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"];
+      const keys = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
+      const mins = [fajrMin, sunriseMin, dhuhrMin, asrMin, maghribMin, ishaMin];
+
+      return keys.map((key, i) => ({ key, name: names[i], minutes: Math.round(mins[i]) }));
+    }
+
+    function fmtMinutes(mins, is12h) {
+      const m = ((mins % 1440) + 1440) % 1440;
+      let h = Math.floor(m / 60);
+      const min = String(m % 60).padStart(2, "0");
+      if (!is12h) return `${String(h).padStart(2, "0")}:${min}`;
+      const suffix = h >= 12 ? "م" : "ص";
+      h = h % 12 || 12;
+      return `${h}:${min} ${suffix}`;
+    }
+
+    function renderMatches() {
+      ["epl", "laliga"].forEach((league) => {
+        const el = document.getElementById(league + "List");
+        el.innerHTML = "";
+        state.matches[league].forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "row-card";
+          row.innerHTML = `<span>${item.teams}</span><div style="display:flex;gap:8px;align-items:center;"><strong>${item.time}</strong><button onclick="delMatch('${league}',${idx})">×</button></div>`;
+          el.appendChild(row);
+        });
+      });
+    }
+
+    function addMatch(league) {
+      const teamsEl = document.getElementById(league + "Teams");
+      const timeEl = document.getElementById(league + "Time");
+      if (!teamsEl.value.trim()) return;
+      state.matches[league].push({ teams: teamsEl.value.trim(), time: timeEl.value.trim() || "20:00" });
+      teamsEl.value = "";
+      timeEl.value = "";
+      save();
+      renderMatches();
+    }
+
+    function delMatch(league, idx) {
+      state.matches[league].splice(idx, 1);
+      save();
+      renderMatches();
+    }
+
+    function getCurrentPrayerSlot(prayers, nowMins) {
+      if (nowMins >= prayers[5].minutes || nowMins < prayers[0].minutes) return "isha";
+      if (nowMins >= prayers[4].minutes) return "maghrib";
+      if (nowMins >= prayers[3].minutes) return "asr";
+      if (nowMins >= prayers[2].minutes) return "dhuhr";
+      return "fajr";
+    }
+
+    function renderDhikr(slot) {
+      const pack = DHIKR_BY_SLOT[slot] || DHIKR_BY_SLOT.fajr;
+      document.getElementById("dhikrTitle").textContent = `${pack.title} • تسبيح: ${state.tasbeeh}`;
+      const list = document.getElementById("dhikrList");
+      list.innerHTML = "";
+      pack.items.forEach((text) => {
+        const box = document.createElement("div");
+        box.className = "dhikr-box";
+        box.innerHTML = `<div class="dhikr-text">${text}</div><div style="display:flex;justify-content:space-between;align-items:center;"><span class="muted">اضغط للتسبيح</span><button onclick="incTasbeeh()">+1 (${state.tasbeeh})</button></div>`;
+        list.appendChild(box);
+      });
+    }
+
+    function incTasbeeh() { state.tasbeeh++; save(); tick(); }
+    function resetTasbeeh() { state.tasbeeh = 0; save(); tick(); }
+
+    function tick() {
+      const now = new Date();
+      document.getElementById("gregDate").textContent = new Intl.DateTimeFormat("ar-SD", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
+      document.getElementById("hijriDate").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }).format(now) + " هـ";
+
+      let h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, "0");
+      const s = String(now.getSeconds()).padStart(2, "0");
+      document.getElementById("periodLabel").textContent = h >= 12 ? "مساءً" : "صباحاً";
+
+      const displayH = state.is12h ? (h % 12 || 12) : h;
+      const hStr = String(displayH).padStart(2, "0");
+      const clockArea = document.getElementById("clockArea");
+      if (state.clockStyle === "flip") {
+        clockArea.innerHTML = `<div class="clock-flip"><div class="flip-box">${hStr}</div><div class="flip-box">${m}</div><div class="flip-box">${s}</div></div>`;
+      } else if (state.clockStyle === "minimal") {
+        clockArea.innerHTML = `<div class="clock-digital" style="font-weight:400;">${hStr}:${m}</div>`;
+      } else {
+        clockArea.innerHTML = `<div class="clock-digital">${hStr}:${m}<span style="font-size:0.42em;color:var(--muted);"> ${s}</span></div>`;
+      }
+
+      const prayers = calcPrayers(now);
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      let nextIdx = prayers.findIndex((p) => p.minutes * 60 > nowSec);
+      if (nextIdx === -1) nextIdx = 0;
+
+      const nextPrayer = prayers[nextIdx];
+      let diffSec = nextPrayer.minutes * 60 - nowSec;
+      if (diffSec < 0) diffSec += 86400;
+
+      const ch = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+      const cm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+      const cs = String(diffSec % 60).padStart(2, "0");
+      document.getElementById("nextPrayerLabel").textContent = `متبقي على ${nextPrayer.name}`;
+      document.getElementById("countdownText").textContent = `${ch}:${cm}:${cs}`;
+      document.getElementById("prayerProgress").style.width = Math.max(4, Math.min(100, 100 - (diffSec / 86400) * 100)) + "%";
+
+      const strip = document.getElementById("prayersStrip");
+      strip.innerHTML = "";
+      prayers.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = "prayer-item" + (idx === nextIdx ? " next" : "");
+        div.innerHTML = `<div class="prayer-name">${p.name}</div><div class="prayer-time">${fmtMinutes(p.minutes, state.is12h)}</div>`;
+        strip.appendChild(div);
+      });
+
+      const isMatchWindow = now.getHours() >= 9 && now.getHours() < 11;
+      const showMatches = state.mode === "matches" || (state.mode === "auto" && isMatchWindow);
+      document.getElementById("matchesSection").classList.toggle("hidden", !showMatches);
+      document.getElementById("dhikrSection").classList.toggle("hidden", showMatches);
+      if (!showMatches) renderDhikr(getCurrentPrayerSlot(prayers, now.getHours() * 60 + now.getMinutes()));
+    }
+
+    document.getElementById("fmtBtn").onclick = () => { state.is12h = !state.is12h; document.getElementById("fmtBtn").textContent = state.is12h ? "12 ساعة" : "24 ساعة"; save(); tick(); };
+    document.getElementById("customBtn").onclick = () => document.getElementById("customDrawer").classList.toggle("open");
+    document.getElementById("fsBtn").onclick = () => document.documentElement.requestFullscreen?.().catch(() => {});
+    document.getElementById("wakeBtn").onclick = async () => {
+      try { await navigator.wakeLock?.request("screen"); document.getElementById("wakeBtn").classList.add("active"); } catch {}
+    };
+
+    ["auto", "dhikr", "matches"].forEach((m) => {
+      document.getElementById("mode" + m[0].toUpperCase() + m.slice(1)).onclick = () => {
+        state.mode = m;
+        ["auto", "dhikr", "matches"].forEach((x) => document.getElementById("mode" + x[0].toUpperCase() + x.slice(1)).classList.toggle("active", x === m));
+        save();
+        tick();
+      };
+    });
+
+    const clockStyleEl = document.getElementById("clockStyle");
+    const themeEl = document.getElementById("themeSelect");
+    const accentEl = document.getElementById("accentPicker");
+    const fontEl = document.getElementById("fontSelect");
+    const scaleEl = document.getElementById("scaleRange");
+    const methodEl = document.getElementById("calcMethod");
+
+    clockStyleEl.value = state.clockStyle;
+    themeEl.value = state.theme;
+    accentEl.value = state.accent;
+    fontEl.value = state.font;
+    scaleEl.value = state.scale;
+    methodEl.value = state.method;
+    document.getElementById("fmtBtn").textContent = state.is12h ? "12 ساعة" : "24 ساعة";
+
+    clockStyleEl.onchange = () => { state.clockStyle = clockStyleEl.value; save(); tick(); };
+    themeEl.onchange = () => { state.theme = themeEl.value; save(); applyTheme(); };
+    accentEl.oninput = () => { state.accent = accentEl.value; save(); applyTheme(); };
+    fontEl.onchange = () => { state.font = fontEl.value; save(); applyTheme(); };
+    scaleEl.oninput = () => { state.scale = Number(scaleEl.value); save(); applyTheme(); };
+    methodEl.onchange = () => { state.method = methodEl.value; save(); tick(); };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    applyTheme();
+    renderMatches();
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
